@@ -1,0 +1,15 @@
+#!/bin/sh
+# Before one of these takes away a folder, many files or all open changes, look.py says whether it may. find, git, mv and rsync beside it begin this file.
+me=${0##*/} own=${0%/*} all=:$PATH: asks=
+case "$me $* " in
+  git*" clean -n"* | git*" clean -dn"* | git*" --dry-run "*) ;;
+  find*" -delete "* | find*" rm "* | rsync*" --del"* | git*" clean "* | git*" --hard "*) asks=1 ;;
+  rm* | mv*) [ $# -gt 20 ] && asks=1; for one; do [ -d "$one" ] && asks=1; done ;;
+esac
+if [ "$asks" ] && [ -z "$FURB_ASKED" ]; then
+  python3 -B "$own/../look.py" "$me" "$@" || exit 1
+  export FURB_ASKED=1  # so the rm of a find asks no second time
+fi
+IFS=:  # only behind this folder, so two of them never call each other
+for at in ${all#*":$own:"}; do [ -x "$at/$me" ] && exec "$at/$me" "$@"; done
+echo "$me: command not found" >&2; exit 127
