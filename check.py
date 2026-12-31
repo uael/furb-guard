@@ -87,9 +87,9 @@ def deletes(w):
   """What goes away is judged where it really lies: the project and what is temporary go at once, what lies outside comes into the trash, and what holds projects stays"""
   h, ends = house(w)
   for told, commands in {
-    "go": ["mkdir -p new && rm -rf new", "rm -rf ~/.cache/x", "mkdir -p ../plain/target/b && rm -rf ../plain/target/b", "git init -q in/a && git -C in/a reset --hard && rm -rf in/a", "git clean -n", "git clean -fdq -- lib/none", "git restore lib/a; echo one > lib/a", "git restore --staged .", "git checkout -q -b new", "find ~/notes -type l -delete", "mkdir ../b && mv ../b ~/notes && mv ~/notes/b $TMPDIR"],
+    "go": ["mkdir -p new && rm -rf new", "rm -rf ~/.cache/x", "mkdir -p ../plain/target/b && rm -rf ../plain/target/b", "git init -q in/a && git -C in/a reset --hard && rm -rf in/a", "git clean -n", "git clean -fdq -- lib/none", "git restore lib/a; echo one > lib/a", "git restore --staged .", "git stash list", "git checkout -q -b new", "find ~/notes -type l -delete", "mkdir ../b && mv ../b ~/notes && mv ~/notes/b $TMPDIR"],
     "trash": ["cd ~ && rm -rf notes", "rm -rf ~/link/", "touch ~/letter && rm ~/letter", "touch ~/notes/.a; rm -rf ~/notes/.*"],
-    "no": ["rm -rf ~", "mv ~/notes $TMPDIR", "mv ../other $TMPDIR/aside", "mkdir -p ~/notes/in/b; rm -d --force ~/notes/*", "rm -rf .git", "git clean -fd .", "git clean -f -e a", "git reset --hard", "git checkout .", "git checkout -f", "find ~/notes -type d -delete", "find .. -maxdepth 1 -name plain -exec rm -rf {} +", "rsync -a --delete lib/ ~/notes/", "touch ~/full; rm -rf ~/notes", "git stash -q; git stash drop"]}.items():
+    "no": ["rm -rf ~", "mv ~/notes $TMPDIR", "mv ../other $TMPDIR/aside", "mkdir -p ~/notes/in/b; rm -d --force ~/notes/*", "rm -rf .git", "git clean -fd .", "git clean -f -e a", "git reset --hard", "git checkout .", "git checkout -f", "find ~/notes -type d -delete", "find .. -maxdepth 1 -name plain -exec rm -rf {} +", "rsync -a --delete lib/ ~/notes/", "touch ~/full; rm -rf ~/notes", "git stash", "git stash -u", "git stash push -m wip", "echo two > lib/a; git stash push -q lib/a; git stash drop"]}.items():
     for one in commands: assert (got := ends(one)) == told, (one, told, got)
   assert (h / "notes/old").exists() and (h / "src/github.com/ada/plain/a").exists()
   assert [ends("mkdir -p ~/notes; rm -rf ~/notes", *who) for who in (["run1", "judge"], ["run1", "@ada"], ["run1", "furb"], [""])] == ["no", "go", "go", "go"]
@@ -159,7 +159,7 @@ holds ! test -e kept"""
 LAWS = {
   rules: [('do == "refuse"', 'do == "none"'), ('"own" in r', "0"), ("m[1] or", "")], refused: ("me.refused[words[0]] = got", "me.refused[words[0]] = NO"),
   apart: ('by[:5] != "reply" or', "True or"), always: ("[*me.lets, *settings", "[*settings"), crosses: [("how = how or", "how = 0 and"), ("else: _then(calls[id], *one)", "else: pass"), ("return first[:70]", "return first[:5]")], his: ('"guard" in str', '"gard" in str'),
-  deletes: [('name == "rm":', "0:"), ('"move away" if passes(', '"move" if ('), ('(-[^- ]*', '(-\\S*'), ('if flat and', 'if 0 and'), (' or does == "move away"', ''), (' else OUT', ' else ""'), ('does == "move"', "0"), ('{"-f", "--force", "--discard-changes"} & {*rest}', "0"), ('git("stash", "list")', "0"), ('for one in there if one not in whole}', 'for one in there if 0}'), ('not in ([], [os.path.basename(one)])', "== 0"), ("furb$|@", "")],
+  deletes: [('name == "rm":', "0:"), ('"move away" if passes(', '"move" if ('), ('(-[^- ]*', '(-\\S*'), ('if flat and', 'if 0 and'), (' or does == "move away"', ''), (' else OUT', ' else ""'), ('does == "move"', "0"), ('{"-f", "--force", "--discard-changes"} & {*rest}', "0"), ('git("stash", "list")', "0"), ('does in ("push", "save")', "0"), ('for one in there if one not in whole}', 'for one in there if 0}'), ('not in ([], [os.path.basename(one)])', "== 0"), ("furb$|@", "")],
   reads: [("if me.read_only and", "if False and"), ("or me.read_only): return below", "or False): return below"), ('"Files may change again" * (not on)', '""')], keeps: [("if got: raise", "if None: raise"), ('"^/(usr/)?bin/', '"/bin/')],
 }
 if __name__ == "__main__":

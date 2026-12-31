@@ -44,7 +44,7 @@ def wall(keeps, writes, only):
 OUT = "it lies outside of the project. Give what should go to rm, which puts it into the trash"
 MADE = {"node_modules", "target", ".build", ".venv", "__pycache__", "DerivedData"}
 CACHES = "~/.cache", "~/.npm", "~/.cargo", "~/.gradle", "~/.bun", "~/Library/Caches"
-ALL = {"throw away all that is open in": "others work there too. Name what is yours, as in `git clean -fd -- FOLDER` or `git restore FILE`", "drop what is stashed in": "it can be the work of others. `git stash pop` puts it back into the files"}
+ALL = {"throw away all that is open in": "others work there too. Name what is yours, as in `git clean -fd -- FOLDER` or `git restore FILE`", "drop what is stashed in": "it can be the work of others. `git stash pop` puts it back into the files", "stash all that is open in": "others work there too. `git show HEAD:FILE` gives the text of before, and `git stash push -- FILE` takes yours alone"}
 
 def takes(name, words):
   """What a call does, the folders that it takes away whole, and those out of which it takes a part. Nothing where nothing is lost."""
@@ -55,11 +55,14 @@ def takes(name, words):
     git, act, rest = lambda *more: said(name, *words[:at], *more), "".join(words[at:at + 1]), words[at + 1:]
     is_open = lambda *of: [os.path.basename(one.split(None, 1)[-1]) for one in git("status", "--porcelain", "-uno", "-z", *of).split("\0") if one]
     if act == "clean": lost = words[-1][0] == "-" or words[-2:-1] == ["-e"] or not words[-1].strip("./*:")
-    elif act == "stash": lost = rest[:1] in (["drop"], ["clear"]) and git("stash", "list")
+    elif act == "stash" and rest[:1] in (["drop"], ["clear"]): lost = git("stash", "list")
+    elif act == "stash":
+      act, does = "all", (rest or ["push"])[0]
+      lost = (does[0] == "-" or does in ("push", "save")) and not any(one.strip("-./*:") and one[0] != "-" and is_open("--", one) for one in rest) and (is_open() or {"-u", "--include-untracked", "-a", "--all"} & {*rest} and git("status", "--porcelain"))
     elif act == "reset" or {"-f", "--force", "--discard-changes"} & {*rest}: lost = is_open()
     elif {"-S", "--staged"} & {*rest} and not {"-W", "--worktree"} & {*rest}: lost = []
     else: lost = [one for one in rest if one[:1] != "-" and is_open("--", one) not in ([], [os.path.basename(one)])]
-    return [*ALL][act == "stash"], [], git("rev-parse", "--show-toplevel").splitlines() if lost else []
+    return [*ALL][("stash", "all").index(act) + 1 if act in ("stash", "all") else 0], [], git("rev-parse", "--show-toplevel").splitlines() if lost else []
   there = [one for one in words if one[:1] != "-" and os.path.lexists(one)]
   whole = [one for one in there if os.path.isdir(one) and (one[-1] == "/" or not os.path.islink(one))]
   if name == "mv": return "move away" if passes(true(words[-1]) + "/part") else "move", [one for one in whole if one != words[-1]], []
