@@ -1,15 +1,43 @@
-# Guard, a kit of [furb](https://github.com/uael/furb2)
+# Guard
 
-You have a say in what agents do on your machine.
+Asks you before an agent runs a risky command. What an agent deletes outside the project goes into the trash, and you can protect files such as .env from it. After /read_only the agent changes no file at all.
 
-To begin, type `/install uael/furb-guard`.
+<img src="window.webp" width="760" alt="A card asks whether git push may run, with the reason of the agent and the answers to press.">
 
-| You want | Do |
-|---|---|
-| a yes before a folder outside of the project is deleted or moved away, and before `git push` and `sudo` | nothing: the question names the folder, and the agent goes on with your answer. Your home, what holds a repository and all open changes of one are never thrown away |
-| a rule of your own | `/config`, Guard, Rules for commands: words, `run`, `ask` or `refuse`, and why. The first that fits counts |
-| files that no agent opens | Protected files there, such as `.env*` or `~/.ssh` |
-| commands that write in some folders alone | Folders open to writing there |
-| an agent that changes no file | `/read_only`, or `read_only()` in the first program of one that an agent begins |
+It's a kit for [furb](https://github.com/uael/furb). In a session, type:
 
-macOS holds each command to the last three, by whatever name it reaches a file. On another system no command runs then. What you run yourself waits for nobody. A question stops a mistake, and not a program that deletes by itself, as in Python. The network is held by nothing.
+```
+/install guard
+```
+
+## What it does from then on
+
+| An agent runs | What happens |
+| --- | --- |
+| `git push` or `sudo` | a card asks you, with the reason. Run it once, allow it for the rest of this session, refuse it, or write what to do instead |
+| `rm` in the project or in a temporary folder | deleted as usual |
+| `rm` anywhere else | goes into the trash of your system |
+| `rm` on your home or a folder with a git repository in it, `mv` of one to a temporary place, or of your home or a folder right in it | refused |
+| `git reset --hard`, `git checkout .`, `git clean -fd` and the like | refused while there are uncommitted changes, unless that is in a temporary folder: they may be somebody else's |
+
+Your own commands are never held.
+
+## What you can add
+
+Open `/config` and look for `Guard`:
+
+| Setting | What it does |
+| --- | --- |
+| Rules for commands | run, ask or refuse, by the words of a command, such as `npm publish`. The first that fits counts |
+| Protected files | no agent opens or changes these, such as `.env*` or `~/.ssh` |
+| Folders open to writing | commands write only in the project and in these folders |
+
+`/read_only` keeps the agent from changing any file, as for a review. `/read_only no` ends that.
+
+## Limits
+
+- It catches mistakes, not a program that deletes files by itself, such as a Python script. The network isn't watched.
+- Protected files, folders open to writing and `/read_only` need macOS. Elsewhere no command runs while one is on.
+- The trash needs the program `trash` or `gio`. Without one, the agent asks you.
+
+
