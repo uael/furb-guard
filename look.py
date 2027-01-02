@@ -80,7 +80,7 @@ def may(folder, whole, does):
   if whole and any((true(one) + "/").startswith(path.rstrip("/") + "/") for one in (top, "~", pwd.getpwuid(os.getuid()).pw_dir)): return "it holds your project or the home of a person"
   if does[:4] == "move" and os.path.dirname(path) == true("~"): return "it stands right in the home of a person"
   if does == "move" or passes(path) or MADE & {*path.split("/")}: return ""
-  if does in ALL: return ALL[does]
+  if does in ALL: return "" if "drop" not in does and under(path, f"{os.environ.get('FURB_HOME')}/sessions/{os.environ.get('FURB_SESSION')}/tree") else ALL[does]  # a tree of this agent alone, but a stash is shared
   if whole and path.endswith("/.git"): return "it is a repository"
   if under(path, top) and os.path.exists(top + "/.git"): return ""
   found = whole and next((one for deep in range(4) for one in glob.iglob(glob.escape(path) + "/*" * deep + "/.git")), "")
