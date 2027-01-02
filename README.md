@@ -16,7 +16,7 @@ It's a kit for [furb](https://github.com/uael/furb). In a session, type:
 | --- | --- |
 | `git push` or `sudo` | a card asks you, with the reason. Run it once, allow it for the rest of this session, refuse it, or write what to do instead |
 | `rm` in the project or in a temporary folder | deleted as usual |
-| `rm` anywhere else | goes into the trash of your system |
+| `rm` anywhere else | goes into the trash of your system, once you let agents write there |
 | `rm` on your home or a folder with a git repository in it, `mv` of one to a temporary place, or of your home or a folder right in it | refused |
 | `git reset --hard`, `git checkout .`, `git clean -fd`, `git stash` with no file named and the like | refused while there are uncommitted changes, unless that is in a temporary folder: they may be somebody else's |
 

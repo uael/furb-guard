@@ -89,7 +89,8 @@ def may(folder, whole, does):
 def trash(paths):
   """Puts these into the trash, or says why not."""
   got = subprocess.run([*(["trash"] if shutil.which("trash") else ["env", "gio", "trash"]), *paths], capture_output=True, text=True, env=os.environ | {"FURB_ASKED": "1"})
-  return got.returncode and f"the trash did not take it, so ask a person: {got.stderr.strip()}"
+  why = re.search(r'Domain=.*?"(.*?)" UserInfo', got.stderr)  # macOS says all that it knows
+  return got.returncode and f"the trash did not take it, so ask a person: {why[1] if why else got.stderr.strip()}"
 
 def free(call):
   """Whether a person or furb began it, by the log, so no session hears of it."""

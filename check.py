@@ -71,7 +71,7 @@ def house(w):
   shop = h / "src/github.com/ada/shop"
   for one in "src/github.com/ada/shop/.git", "src/github.com/ada/shop/lib", "src/github.com/ada/other/.git", "src/github.com/ada/plain/a", "notes/old", "t/x", ".cache/x": (h / one).mkdir(parents=True)
   (h / "link").symlink_to("notes")
-  for name, does in ("furb", "cat $HOME/says"), ("trash", 'echo "$@" > $HOME/went; [ ! -e $HOME/full ]'):
+  for name, does in ("furb", "cat $HOME/says"), ("trash", """echo "$@" > $HOME/went; [ ! -e $HOME/full ] || { echo '# Error, Domain=NS Code=5 "“a” stays." UserInfo={b}' >&2; exit 1; }"""):
     (h / name).write_text("#!/bin/sh\n" + does)
     (h / name).chmod(0o755)
   env = {"HOME": str(h), "PATH": f"{kit_}/bin:{h}:{os.environ['PATH']}", "FURB": str(h / "furb"), "FURB_SESSION": "s", "FURB_CALL": "bash1", "FURB_TOP": str(shop), "TMPDIR": str(h / "t")}
@@ -79,6 +79,7 @@ def house(w):
     (h / "says").write_text(ROWS % (hand, by))
     (h / "went").write_text("")
     got = subprocess.run(["bash", "-c", command], cwd=shop, env=env, capture_output=True, text=True)
+    assert "UserInfo" not in got.stderr, got.stderr
     return "no" if "furb did not" in got.stderr and got.returncode else got.stderr if got.returncode else "trash" if (h / "went").read_text() and "into the trash" in got.stderr else "go"
   subprocess.run("git init -q; touch lib/a; git add .; git -c user.name=a -c user.email=a@b commit -qm One; echo one > lib/a", shell=True, cwd=shop)
   return h, ends
@@ -88,7 +89,7 @@ def deletes(w):
   h, ends = house(w)
   for told, commands in {
     "go": ["mkdir -p new && rm -rf new", "rm -rf ~/.cache/x", "mkdir -p ../plain/target/b && rm -rf ../plain/target/b", "git init -q in/a && git -C in/a reset --hard && rm -rf in/a", "git clean -n", "git clean -fdq -- lib/none", "git restore lib/a; echo one > lib/a", "git restore --staged .", "git stash list", "git checkout -q -b new", "find ~/notes -type l -delete", "mkdir ../b && mv ../b ~/notes && mv ~/notes/b $TMPDIR"],
-    "trash": ["cd ~ && rm -rf notes", "rm -rf ~/link/", "touch ~/letter && rm ~/letter", "touch ~/notes/.a; rm -rf ~/notes/.*"],
+    "trash": ["cd ~ && rm -rf notes", "rm -rf ~/link/", "touch ~/letter && rm ~/letter", "touch ~/notes/.a; rm -rf ~/notes/{.,..,.a}"],
     "no": ["rm -rf ~", "mv ~/notes $TMPDIR", "mv ../other $TMPDIR/aside", "mkdir -p ~/notes/in/b; rm -d --force ~/notes/*", "rm -rf .git", "git clean -fd .", "git clean -f -e a", "git reset --hard", "git checkout .", "git checkout -f", "find ~/notes -type d -delete", "find .. -maxdepth 1 -name plain -exec rm -rf {} +", "rsync -a --delete lib/ ~/notes/", "touch ~/full; rm -rf ~/notes", "git stash", "git stash -u", "git stash push -m wip", "echo two > lib/a; git stash push -q lib/a; git stash drop"]}.items():
     for one in commands: assert (got := ends(one)) == told, (one, told, got)
   assert (h / "notes/old").exists() and (h / "src/github.com/ada/plain/a").exists()
@@ -123,16 +124,17 @@ int main() { return system("cat .env"); }' | cc -x c -o bin/ps -""", shell=True,
   assert "one of a" in w.go("print(await read('a.txt', span()))")
   assert "$ cat a.txt\none of a" in w.go("await bash('cat a.txt')")
 
-GONE = """guard real 9 | What an agent deletes outside of the project comes into the trash with nobody asked and no word in the talk, what holds a repository stays, and what he deletes himself is gone
-file ../trash #!/bin/sh\\nmv "$@" ../
-$ mkdir -p ~/notes/old ~/work/.git; chmod +x ../trash; echo 'PATH="$HOME/..:$PATH"' | tee "$HOME/.profile" > "$HOME/.zprofile"
+GONE = """guard real 9 | What an agent deletes outside of the project, where he let it write, comes into the trash with no further question and no word in the talk, what holds a repository stays, and what he deletes himself is gone
+file ../trash #!/bin/sh\\nmv "$@" ~/.Trash
+$ mkdir -p ~/.Trash ~/notes/old ~/work/.git; chmod +x ../trash; echo 'PATH="$HOME/..:$PATH"' | tee "$HOME/.profile" > "$HOME/.zprofile"
+set outside [{"what": "~/notes"}]
 model await bash("rm -rf ~/notes; rm -rf ~/work", ok=None); say("One went")
 say Clean up
 see/30 One went
 see into the trash
 see holds a repository
 holds ! furb log main --json | grep '"kind":"run"'
-holds ! test -e ~/notes && test -d ../notes/old && test -d ~/work
+holds ! test -e ~/notes && test -d ~/.Trash/notes/old && test -d ~/work
 run await bash("rm -rf ~/work")
 holds ! test -e ~/work"""
 WINDOW = """guard window 9 | A command that his rules hold waits for his key, and once nothing may change, the window shows each command as the agent wrote it
@@ -159,7 +161,7 @@ holds ! test -e kept"""
 LAWS = {
   rules: [('do == "refuse"', 'do == "none"'), ('"own" in r', "0"), ("m[1] or", "")], refused: ("me.refused[words[0]] = got", "me.refused[words[0]] = NO"),
   apart: ('by[:5] != "reply" or', "True or"), always: ("[*me.lets, *settings", "[*settings"), crosses: [("how = how or", "how = 0 and"), ("else: _then(calls[id], *one)", "else: pass"), ("return first[:70]", "return first[:5]")], his: ('"guard" in str', '"gard" in str'),
-  deletes: [('name == "rm":', "0:"), ('"move away" if passes(', '"move" if ('), ('(-[^- ]*', '(-\\S*'), ('if flat and', 'if 0 and'), (' or does == "move away"', ''), (' else OUT', ' else ""'), ('does == "move"', "0"), ('{"-f", "--force", "--discard-changes"} & {*rest}', "0"), ('git("stash", "list")', "0"), ('does in ("push", "save")', "0"), ('for one in there if one not in whole}', 'for one in there if 0}'), ('not in ([], [os.path.basename(one)])', "== 0"), ("furb$|@", "")],
+  deletes: [('name == "rm":', "0:"), ('"move away" if passes(', '"move" if ('), ('(-[^- ]*', '(-\\S*'), ('if flat and', 'if 0 and'), (' or does == "move away"', ''), (' else OUT', ' else ""'), ('does == "move"', "0"), ('{"-f", "--force", "--discard-changes"} & {*rest}', "0"), ('git("stash", "list")', "0"), ('does in ("push", "save")', "0"), ('for one in there if one not in whole}', 'for one in there if 0}'), ('not in ([], [os.path.basename(one)])', "== 0"), ("furb$|@", ""), ("why[1] if why else ", "")],
   reads: [("if me.read_only and", "if False and"), ("or me.read_only): return below", "or False): return below"), ('"Files may change again" * (not on)', '""')], keeps: [("if got: raise", "if None: raise"), ('"^/(usr/)?bin/', '"/bin/')],
 }
 if __name__ == "__main__":
